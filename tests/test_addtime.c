@@ -251,50 +251,391 @@ main()
         if (ret != 1) return 65;
     }
     printf("ok!\n");
+    printf("Testing add_dt()...\n");
+    {
+        int ret;
+        int num_tests = 25;
+        int exp_ret[25];
+        int year[25], exp_year[25];
+        int month[25], exp_month[25];
+        int day[25], exp_day[25];
+        int hour[25], exp_hour[25];
+        int minute[25], exp_minute[25];
+        int second[25], exp_second[25];
+        int unit[25], dtime[25];
+
+        for (size_t i = 0; i < num_tests; i++) {
+            year[i] = 2024;
+            month[i] = 6;
+            day[i] = 15;
+            hour[i] = 12;
+            minute[i] = 30;
+            second[i] = 45;
+            dtime[i] = 1;
+            exp_ret[i] = 0;
+
+            exp_year[i] = year[i];
+            exp_month[i] = month[i];
+            exp_day[i] = day[i];
+            exp_hour[i] = hour[i];
+            exp_minute[i] = minute[i];
+            exp_second[i] = second[i];
+        }
+
+        /** Test Case 1: No Valid Time Unit == 255 (returns 0) */
+        unit[0] = 255;
+
+        /** Test Case 2: No Valid Time Unit == -1 (returns 0) */
+        unit[1] = -1;
+
+        /** Test Case 3: Undefined Time Unit (returns 1) */
+        unit[2] = 15;
+        exp_ret[2] = 1;
+
+        /** Test Case 4: Missing dtime (returns 0) */
+        dtime[3] = 0xffffffff;
+
+        /** Test Case 5: YEAR */
+        unit[4] = YEAR;
+        exp_year[4] = 2025;
+
+        /** Test Case 6: DECADE */
+        unit[5] = DECADE;
+        exp_year[5] = 2034;
+
+        /** Test Case 7: CENTURY */
+        unit[6] = CENTURY;
+        exp_year[6] = 2124;
+
+        /** Test Case 8: NORMAL */
+        unit[7] = NORMAL;
+        exp_year[7] = 2054;
+
+        /** Test Case 9: MONTH */
+        unit[8] = MONTH;
+        exp_month[8] = 7;
+
+        /** Test Case 10: MONTH (advances to february in a leap year) */
+        unit[9] = MONTH;
+        month[9] = 1;
+        day[9] = 31;
+        exp_month[9] = 2;
+        exp_day[9] = 29;
+
+        /** Test Case 11: SECOND where s + dtime < 60 */
+        unit[10] = SECOND;
+        exp_second[10] = 46;
+
+        /** Test Case 12: SECOND where s + dtime >= 60 */
+        unit[11] = SECOND;
+        dtime[11] = 16;
+        exp_second[11] = 1;
+        exp_minute[11] = 31;
+
+        /** Test Case 13: MINUTE where m + dtime < 60 */
+        unit[12] = MINUTE;
+        exp_minute[12] = 31;
+
+        /** Test Case 14: MINUTE where m + dtime >= 60 */
+        unit[13] = MINUTE;
+        minute[13] = 50;
+        dtime[13] = 15;
+        exp_minute[13] = 5;
+        exp_hour[13] = 13;
+
+        /** Test Case 15: HOUR3 */
+        unit[14] = HOUR3;
+        exp_hour[14] = 15;
+
+        /** Test Case 16: HOUR6 */
+        unit[15] = HOUR6;
+        exp_hour[15] = 18;
+
+        /** Test Case 17: HOUR12 */
+        unit[16] = HOUR12;
+        exp_hour[16] = 0;
+        exp_day[16] = 16;
+
+       /** Test Case 18: HOUR where h + dtime < 24 */
+        unit[17] = HOUR;
+        exp_hour[17] = 13;
+
+        /** Test Case 19: HOUR where h + dtime >= 24 */
+        unit[18] = HOUR;
+        hour[18] = 23;
+        dtime[18] = 2;
+        exp_hour[18] = 1;
+        exp_day[18] = 16;
+
+        /** Test Case 20: DAY (leap year with month after February) */
+        unit[19] = DAY;
+        exp_day[19] = 16;
+
+        /** Test Case 21: DAY (not a leap year) */
+        unit[20] = DAY;
+        year[20] = 2023;
+        exp_year[20] = 2023;
+        exp_day[20] = 16;
+
+        /** Test Case 22: DAY (advances to february 29th) */
+        unit[21] = DAY;
+        month[21] = 2;
+        day[21] = 28;
+        exp_month[21] = 2;
+        exp_day[21] = 29;
+
+        /** Test Case 23: DAY (leap year, advances past February) */
+        unit[22] = DAY;
+        month[22] = 2;
+        day[22] = 28;
+        dtime[22] = 2;
+        exp_day[22] = 1;
+        exp_month[22] = 3;
+
+        /** Test Case 24: DAY (leap year, advances before end of February) */
+        unit[23] = DAY;
+        month[23] = 2;
+        day[23] = 27;
+        dtime[23] = 1;
+        exp_day[23] = 28;
+        exp_month[23] = 2;
+
+        /** Test Case 25: DAY (advances to next next year) */
+        unit[24] = DAY;
+        dtime[24] = 200;
+        exp_year[24] = 2025;
+        exp_month[24] = 1;
+        exp_day[24] = 1;
+
+        for (size_t i = 0; i < num_tests; i++) {
+            ret = add_dt(&year[i], &month[i], &day[i], &hour[i], &minute[i], &second[i], dtime[i], unit[i]);
+            if (ret != exp_ret[i]) {
+                printf("add_dt() failed for test case %zu\n", i+1);
+                printf("Expected return: %d\n", exp_ret[i]);
+                printf("Got return: %d\n", ret);
+                return 70;
+            }
+            if (year[i] != exp_year[i] || month[i] != exp_month[i] || day[i] != exp_day[i] || hour[i] != exp_hour[i] ||
+                    minute[i] != exp_minute[i] || second[i] != exp_second[i]) {
+                printf("add_dt() failed for test case %zu\n", i+1);
+                printf("Expected: %04d-%02d-%02d %02d:%02d:%02d\n", exp_year[i], exp_month[i], exp_day[i], exp_hour[i], exp_minute[i], exp_second[i]);
+                printf("Got:      %04d-%02d-%02d %02d:%02d:%02d\n", year[i], month[i], day[i], hour[i], minute[i], second[i]);
+                return 71;
+            }
+        }
+    }
+    printf("ok!\n");
+    printf("Testing sub_dt()...\n");
+    {
+        int ret;
+        int num_tests = 22;
+        int exp_ret[22];
+        int year[22], exp_year[22];
+        int month[22], exp_month[22];
+        int day[22], exp_day[22];
+        int hour[22], exp_hour[22];
+        int minute[22], exp_minute[22];
+        int second[22], exp_second[22];
+        int unit[22], dtime[22];
+
+        for (size_t i = 0; i < num_tests; i++) {
+            year[i] = 2024;
+            month[i] = 6;
+            day[i] = 15;
+            hour[i] = 12;
+            minute[i] = 30;
+            second[i] = 45;
+            dtime[i] = 1;
+            exp_ret[i] = 0;
+
+            exp_year[i] = year[i];
+            exp_month[i] = month[i];
+            exp_day[i] = day[i];
+            exp_hour[i] = hour[i];
+            exp_minute[i] = minute[i];
+            exp_second[i] = second[i];
+        }
+
+
+        /** Test Case 1: No Valid Time Unit == 255 (returns 0) */
+        unit[0] = 255;
+
+        /** Test Case 2: No Valid Time Unit == -1 (returns 0) */
+        unit[1] = -1;
+
+        /** Test Case 3: Undefined Time Unit (returns 1) */
+        unit[2] = 15;
+        exp_ret[2] = 1;
+
+        /** Test Case 4: YEAR */
+        unit[3] = YEAR;
+        exp_year[3] = 2023;
+
+        /** Test Case 5: DECADE */
+        unit[4] = DECADE;
+        exp_year[4] = 2014;
+
+        /** Test Case 6: CENTURY */
+        unit[5] = CENTURY;
+        exp_year[5] = 1924;
+
+        /** Test Case 7: NORMAL */
+        unit[6] = NORMAL;
+        exp_year[6] = 1994;
+
+        /** Test Case 8: MONTH */
+        unit[7] = MONTH;
+        exp_month[7] = 5;
+
+        /** Test Case 9: MONTH (returns to february in a leap year) */
+        unit[8] = MONTH;
+        month[8] = 3;
+        day[8] = 1;
+        exp_month[8] = 2;
+        exp_day[8] = 1;
+
+        /** Test Case 10: SECOND where s - dtime >= 0 */
+        unit[9] = SECOND;
+        exp_second[9] = 44;
+
+        /** Test Case 11: SECOND where s - dtime < 0 */
+        unit[10] = SECOND;
+        dtime[10] = 46;
+        exp_second[10] = 59;
+        exp_minute[10] = 29;
+
+        /** Test Case 12: MINUTE where m - dtime >= 0 */
+        unit[11] = MINUTE;
+        exp_minute[11] = 29;
+
+        /** Test Case 13: MINUTE where m - dtime < 0 */
+        unit[12] = MINUTE;
+        dtime[12] = 31;
+        exp_minute[12] = 59;
+        exp_hour[12] = 11;
+
+        /** Test Case 14: HOUR3 */
+        unit[13] = HOUR3;
+        exp_hour[13] = 9;
+
+        /** Test Case 15: HOUR6 */
+        unit[14] = HOUR6;
+        exp_hour[14] = 6;
+
+        /** Test Case 16: HOUR12 */
+        unit[15] = HOUR12;
+        exp_hour[15] = 0;
+
+       /** Test Case 17: HOUR where h - dtime >= 0 */
+        unit[16] = HOUR;
+        exp_hour[16] = 11;
+
+        /** Test Case 18: HOUR where h - dtime < 0 */
+        unit[17] = HOUR;
+        dtime[17] = 13;
+        exp_day[17] = 14;
+        exp_hour[17] = 23;
+
+        /** Test Case 19: DAY (leap year with month after February) */
+        unit[18] = DAY;
+        exp_day[18] = 14;
+
+        /** Test Case 20: DAY (not a leap year) */
+        unit[19] = DAY;
+        year[19] = 2023;
+        exp_day[19] = 14;
+        exp_year[19] = 2023;
+
+        /** Test Case 21: DAY (returns to february 29th) */
+        unit[20] = DAY;
+        month[20] = 3;
+        day[20] = 1;
+        exp_month[20] = 2;
+        exp_day[20] = 29;
+
+        /** Test Case 22: DAY (returns to previous year) */
+        unit[21] = DAY;
+        month[21] = 1;
+        day[21] = 1;
+        exp_year[21] = 2023;
+        exp_month[21] = 12;
+        exp_day[21] = 31;
+
+        for (size_t i = 0; i < num_tests; i++) {
+            ret = sub_dt(&year[i], &month[i], &day[i], &hour[i], &minute[i], &second[i], dtime[i], unit[i]);
+            if (ret != exp_ret[i]) {
+                printf("sub_dt() failed for test case %zu\n", i+1);
+                printf("Expected return: %d\n", exp_ret[i]);
+                printf("Got return: %d\n", ret);
+                return 80;
+            }
+            if (year[i] != exp_year[i] || month[i] != exp_month[i] || day[i] != exp_day[i] || hour[i] != exp_hour[i] ||
+                    minute[i] != exp_minute[i] || second[i] != exp_second[i]) {
+                printf("sub_dt() failed for test case %zu\n", i+1);
+                printf("Expected: %04d-%02d-%02d %02d:%02d:%02d\n", exp_year[i], exp_month[i], exp_day[i], exp_hour[i], exp_minute[i], exp_second[i]);
+                printf("Got:      %04d-%02d-%02d %02d:%02d:%02d\n", year[i], month[i], day[i], hour[i], minute[i], second[i]);
+                return 81;
+            }
+        }
+    }
     printf("Testing add_time()...\n");
     {
         int ret;
-        int year0 = 2024, month0 = 6, day0 = 15, hour0 = 12, minute0 = 30, second0 = 45, dtime = 1;
-        int year = year0, month = month0, day = day0, hour = hour0, minute = minute0, second = second0;
-        int unit[] = { MINUTE, HOUR, DAY, MONTH, YEAR, DECADE, NORMAL, CENTURY, HOUR3, HOUR6, HOUR12, SECOND };
-        int n_units = sizeof(unit) / sizeof(unit[0]);
+        int num_tests = 3;
+        int exp_ret[3];
+        int year[3], exp_year[3];
+        int month[3], exp_month[3];
+        int day[3], exp_day[3];
+        int hour[3], exp_hour[3];
+        int minute[3], exp_minute[3];
+        int second[3], exp_second[3];
+        int dtime[3];
+        int unit = YEAR;
+        
 
-        /** No valid time unit (should return 0) - check for + and - dtime */
-        ret = add_time(&year, &month, &day, &hour, &minute, &second, dtime, 255);
-        if (ret != 0) return 70;
+        for (size_t i = 0; i < num_tests; i++) {
+            year[i] = 2024;
+            month[i] = 6;
+            day[i] = 15;
+            hour[i] = 12;
+            minute[i] = 30;
+            second[i] = 45;
 
-        ret = add_time(&year, &month, &day, &hour, &minute, &second, -dtime, 255);
-        if (ret != 0) return 71;
+            exp_year[i] = 2024;
+            exp_month[i] = 6;
+            exp_day[i] = 15;
+            exp_hour[i] = 12;
+            exp_minute[i] = 30;
+            exp_second[i] = 45;
+            exp_ret[i] = 0;
+        }
+        
+        /** Test Case 1: dtime == 0 */
+        dtime[0] = 0;
+        exp_year[0] = 2024;
 
-        /** Invalid time unit (should return 1) - check for + and - dtime*/
-        ret = add_time(&year, &month, &day, &hour, &minute, &second, dtime, 15);
-        if (ret != 1) return 72;
+        /** Test Case 2: dtime > 0 */
+        dtime[1] = 1;
+        exp_year[1] = 2025;
 
-        ret = add_time(&year, &month, &day, &hour, &minute, &second, -dtime, 15);
-        if (ret != 1) return 73;
+        /** Test Case 3: dtime < 0 */
+        dtime[2] = -1;
+        exp_year[2] = 2023;
 
-        /** Valid time unit with dt = 0. */
-        ret = add_time(&year, &month, &day, &hour, &minute, &second, 0, MINUTE);
-        if (ret != 0) return 74;
-
-        /** Add then subtract dtime from the date. Should result in the original date. */
-        for (size_t i = 0; i < n_units; i++) {
-            ret = add_time(&year, &month, &day, &hour, &minute, &second, dtime, unit[i]);
-            if (ret != 0) {
-                printf("add_time() failed for +dtime with unit %d\n", unit[i]);
-                return 75;
+        for (size_t i = 0; i < num_tests; i++) {
+            ret = add_time(&year[i], &month[i], &day[i], &hour[i], &minute[i], &second[i], dtime[i], unit);
+            if (ret != exp_ret[i]) {
+                printf("add_time() failed for test case %zu\n", i+1);
+                printf("Expected return: %d\n", exp_ret[i]);
+                printf("Got return: %d\n", ret);
+                return 90;
             }
-
-            ret = add_time(&year, &month, &day, &hour, &minute, &second, -dtime, unit[i]);
-            if (ret != 0) {
-                printf("add_time() failed for -dtime with unit %d\n", unit[i]);
-                return 76;
-            }
-
-            if (year != year0 || month != month0 || day != day0 || hour != hour0 || 
-                minute != minute0 || second != second0) {
-                printf("Test failed for unit %d\n", unit[i]);
-                return 77;
+            if (year[i] != exp_year[i] || month[i] != exp_month[i] || day[i] != exp_day[i] || hour[i] != exp_hour[i] ||
+                    minute[i] != exp_minute[i] || second[i] != exp_second[i]) {
+                printf("add_time() failed for test case %zu\n", i+1);
+                printf("Expected: %04d-%02d-%02d %02d:%02d:%02d\n", exp_year[i], exp_month[i], exp_day[i], exp_hour[i], exp_minute[i], exp_second[i]);
+                printf("Got:      %04d-%02d-%02d %02d:%02d:%02d\n", year[i], month[i], day[i], hour[i], minute[i], second[i]);
+                return 91;
             }
         }
     }
@@ -302,40 +643,44 @@ main()
     printf("Testing Add_time()...\n");
     {
         int ret;
-        struct full_date date = { 2024, 1, 1, 12, 30, 45 };
-        struct full_date exp_date = { 2024, 1, 1, 12, 30, 45 };
-        int dtime = 59, unit = DAY;
-
-        /** Test with dtime = 0. Should not change the date. */
-        ret = Add_time(&date, 0, unit);
-        if (ret != 0) return 80;
-
-        if (date.year != exp_date.year || date.month != exp_date.month || date.day != exp_date.day ||
-            date.hour != exp_date.hour || date.minute != exp_date.minute || date.second != exp_date.second) {
-            return 81;
+        int num_tests = 3;
+        int exp_ret[3];
+        struct full_date date[3], exp_date[3];
+        int dtime[3];
+        int unit = YEAR;
+        
+        for (size_t i = 0; i < num_tests; i++) {
+            date[i] = (struct full_date){ 2024, 1, 1, 12, 30, 45 };
+            exp_date[i] = (struct full_date){ 2024, 1, 1, 12, 30, 45 };
+            exp_ret[i] = 0;
         }
 
-        /** Test some edge cases with leap year and unit = DAY. */
-        exp_date.month = 2;
-        exp_date.day = 29;
+        /** Test Case 1: dtime == 0 */
+        dtime[0] = 0;
 
-        ret = Add_time(&date, dtime, unit);
-        if (ret != 0) return 82;
+        /** Test Case 2: dtime > 0 */
+        dtime[1] = 1;
+        exp_date[1].year = 2025;
 
-        if (date.year != exp_date.year || date.month != exp_date.month || date.day != exp_date.day ||
-            date.hour != exp_date.hour || date.minute != exp_date.minute || date.second != exp_date.second) {
-            return 83;
-        }
+        /** Test Case 3: dtime < 0 */
+        dtime[2] = -1;
+        exp_date[2].year = 2023;
 
-        date.month = 4;
-        date.day = 28;
-
-        ret = Add_time(&date, -dtime, unit);
-        if (ret != 0) return 84;
-
-        if (date.year != exp_date.year || date.month != exp_date.month || date.day != exp_date.day ||
-            date.hour != exp_date.hour || date.minute != exp_date.minute || date.second != exp_date.second) {
-            return 85;
+        for (size_t i = 0; i < num_tests; i++) {
+            ret = Add_time(&date[i], dtime[i], unit);
+            if (ret != exp_ret[i]) {
+                printf("Add_time() failed for test case %zu\n", i+1);
+                printf("Expected return: %d\n", exp_ret[i]);
+                printf("Got return: %d\n", ret);
+                return 100;
+            }
+            if (date[i].year != exp_date[i].year || date[i].month != exp_date[i].month || date[i].day != exp_date[i].day ||
+                date[i].hour != exp_date[i].hour || date[i].minute != exp_date[i].minute || date[i].second != exp_date[i].second) {
+                printf("Add_time() failed for test case %zu\n", i+1);
+                printf("Expected: %04d-%02d-%02d %02d:%02d:%02d\n", exp_date[i].year, exp_date[i].month, exp_date[i].day, exp_date[i].hour, exp_date[i].minute, exp_date[i].second);
+                printf("Got:      %04d-%02d-%02d %02d:%02d:%02d\n", date[i].year, date[i].month, date[i].day, date[i].hour, date[i].minute, date[i].second);
+                return 101;
+            }
         }
     }
     printf("ok!\n");
