@@ -23,6 +23,7 @@ main()
 
     if (setjmp(fatal_err) == 0) {
         fatal_error("Test error message", "");
+        printf("fatal_error() did not exit as expected\n");
         return 10;
     } 
     
@@ -33,12 +34,24 @@ main()
     if (fp == NULL) return 1;
     
     char buffer[256];
-    char *line = fgets(buffer, sizeof(buffer), fp);
+    size_t message_length = fread(buffer, 1, sizeof(buffer) - 1, fp);
+    buffer[message_length] = '\0';
+    int extra_data = fgetc(fp);
+    int read_error = ferror(fp);
     fclose(fp);
     
-    if (line == NULL) return 2;
-    if (strstr(line, "FATAL ERROR") == NULL) return 3;
-    if (strstr(line, "Test error message") == NULL) return 4;
+    if (read_error) {
+        printf("Error reading from stderr file.\n");
+        return 2;
+    }
+    if (extra_data != EOF) {
+        printf("Unexpected extra data in stderr file.\n");
+        return 3;
+    }
+    if (strcmp(buffer, "\n*** FATAL ERROR: Test error message ***\n\n") != 0) {
+        printf("Unexpected error message: %s\n", buffer);
+        return 4;
+    }
     
     remove(ERR_FILE);
     
