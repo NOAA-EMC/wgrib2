@@ -9,6 +9,8 @@ case     7: string="Interquartile range (range between the 25th and 75th quantil
 case     8: string="Minimum of all ensemble members"; break;
 case     9: string="Maximum of all ensemble members"; break;
 case    10: string="Variance of all ensemble members"; break;
+case    11: string="Median of all ensemble members"; break;
+case    12: string="Index based on all ensemble members"; break;
 case   192: if (center == NCEP) string="Unweighted Mode of All Members"; break;
 case   193: if (center == NCEP) string="Percentile value (10%) of All Members"; break;
 case   194: if (center == NCEP) string="Percentile value (50%) of All Members"; break;

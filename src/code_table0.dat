@@ -305,4 +305,7 @@ case   320: string="Radiation and Nuclear Safety Authority (Finland)"; break;
 case   321: string="State Office for Nuclear Safety (Czechia)"; break;
 case   322: string="Nuclear Regulation Authority (Slovakia)"; break;
 case   323: string="Weather Prediction Model Intercomparison Project (WP-MIP)"; break;
+case   324: string="L'Agence Gabonaise d'Etudes et d'Observations Spatiales (AGEOS, Gabon)"; break;
+case   325: string="IGAD Climate Prediction and Applications Centre (ICPAC, Kenya)"; break;
+case   326: string="South African National Space Agency (SANSA, South Africa)"; break;
 case 65535: string="Missing value"; break;
