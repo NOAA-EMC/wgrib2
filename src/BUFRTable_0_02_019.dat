@@ -2152,6 +2152,12 @@ case 910:
       shortname="SXI";
       longname="Solar X-ray imager";
       break;
+case 911:
+      agency="DoD";
+      instype="Passive microwave radiometer";
+      shortname="MWI";
+      longname="MicroWave Imager on WSF-M";
+      break;
 case 930:
       agency="NOAA";
       instype="Spectrometer";

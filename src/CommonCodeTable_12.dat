@@ -1,3 +1,7 @@
+case    1441802: string="DBNet"; break;  // centre=22, subcentre=10
+case   21233674: string="DBNet"; break;  // centre=324, subcentre=10
+case   21299210: string="DBNet"; break;  // centre=325, subcentre=10
+case   21364746: string="DBNet"; break;  // centre=326, subcentre=10
 case    2228431: string="Syowa"; break;  // centre=34, subcentre=207
 case    2228464: string="Kiyose"; break;  // centre=34, subcentre=240
 case    2228465: string="Reanalysis project"; break;  // centre=34, subcentre=241
