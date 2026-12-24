@@ -37,6 +37,13 @@ echo "*** Testing grid information"
 cat grid_test.txt
 diff -w grid_test.txt data/ref_grid.gdaswave.t00z.wcoast.0p16.f000.grib2.txt
 
+echo "*** Testing subset coordinates on the West Coast wave grid"
+../src/wgrib2 data/gdaswave.t00z.wcoast.0p16.f000.grib2 -d 1 \
+    -small_grib 225.6:228.2 38.1:39.7 subset_wave.grb2
+../src/wgrib2 subset_wave.grb2 -grid > subset_wave_grid.txt
+grep -Fq 'lat 38.166667 to 39.666667 by 0.166667' subset_wave_grid.txt
+grep -Fq 'lon 225.666667 to 228.166667 by 0.166667 #points=160' subset_wave_grid.txt
+
 echo "*** Testing Sec0"
 ../src/wgrib2 data/gdas.t12z.pgrb2.1p00.anl.75r.grib2 -Sec0 -grib_out sec0.grb
 ../src/wgrib2 sec0.grb > sec0.txt

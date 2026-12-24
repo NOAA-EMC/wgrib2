@@ -271,21 +271,21 @@ int small_grib(unsigned char **sec, int mode, float *data, double *lon, double *
                 units = 0.000001;
             }
             if (grid_template == 1) {
-                i = tmp_lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units;		// lat1
-                j = tmp_lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units;		// lon1
+                i = (int)lround(tmp_lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units);		// lat1
+                j = (int)lround(tmp_lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units);		// lon1
             } else {
-                i = lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units;		// lat1
-                j = lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units;		// lon1
+                i = (int)lround(lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units);		// lat1
+                j = (int)lround(lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units);		// lon1
             }
             int_char(i,sec3+46);
             int_char(j,sec3+50);
 
             if (grid_template == 1) {
-                i = tmp_lat[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units;		// lat2
-                j = tmp_lon[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units;		// lon2
+                i = (int)lround(tmp_lat[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units);		// lat2
+                j = (int)lround(tmp_lon[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units);		// lon2
             } else {
-                i = lat[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units;		// lat2
-                j = lon[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units;		// lon2
+                i = (int)lround(lat[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units);		// lat2
+                j = (int)lround(lon[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units);		// lon2
             }
             int_char(i,sec3+55);
             int_char(j,sec3+59);
@@ -308,13 +308,13 @@ int small_grib(unsigned char **sec, int mode, float *data, double *lon, double *
                 units = 0.000001;
             }
 
-            i = lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units;          // lat1
+            i = (int)lround(lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units);          // lat1
             int_char(i,sec3+46);
-            i = lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units;          // lon1
+            i = (int)lround(lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units);          // lon1
             int_char(i,sec3+50);
-            i = lat[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units;          // lat2
+            i = (int)lround(lat[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units);          // lat2
             int_char(i,sec3+55);
-            i = lon[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units;          // lon2
+            i = (int)lround(lon[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units);          // lon2
             int_char(i,sec3+59);
         }
 
@@ -324,9 +324,9 @@ int small_grib(unsigned char **sec, int mode, float *data, double *lon, double *
             uint_char(new_nx,sec3+30);		// nx
             uint_char(new_ny,sec3+34);		// ny
 
-            i = (int) (lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] * 1000000.0);		// lat1
+            i = (int)lround(lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] * 1000000.0);		// lat1
             int_char(i,sec3+38);
-            i = (int) (lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] * 1000000.0);		// lon1
+            i = (int)lround(lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] * 1000000.0);		// lon1
             int_char(i,sec3+42);
         }
 
@@ -337,13 +337,13 @@ int small_grib(unsigned char **sec, int mode, float *data, double *lon, double *
             uint_char(new_ny,sec3+34);		// ny
 
             units = 0.000001;
-            i = lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units;		// lat1
+            i = (int)lround(lat[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units);		// lat1
             int_char(i,sec3+38);
-            i = lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units;		// lon1
+            i = (int)lround(lon[ idx(ix0,iy0,nx,ny,cyclic_grid) ] / units);		// lon1
             int_char(i,sec3+42);
-            i = lat[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units;		// lat2
+            i = (int)lround(lat[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units);		// lat2
             int_char(i,sec3+51);
-            i = lon[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units;		// lon2
+            i = (int)lround(lon[ idx(ix1,iy1,nx,ny,cyclic_grid) ] / units);		// lon2
             int_char(i,sec3+55);
         }
 
